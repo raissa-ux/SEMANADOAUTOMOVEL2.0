@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard G30 - Semana do Automóvel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        g30: {
+                            orange: '#FF6B00',
+                            black: '#111111',
+                            dark: '#1A1A1A',
+                            light: '#F5F5F5',
+                            white: '#FFFFFF'
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F5F5F5; }
+        ::-webkit-scrollbar-thumb { background: #FF6B00; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #cc5600; }
+        
+        .nav-item.active {
+            background-color: #FF6B00;
+            color: #FFFFFF;
+            border-left: 4px solid #FFFFFF;
+        }
+        .nav-item {
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 50;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+        .loading-spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            -webkit-animation: spin 1s linear infinite; /* Safari */
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-g30-light font-sans flex h-screen overflow-hidden text-g30-black">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-g30-black text-white flex flex-col shadow-2xl z-20">
+        <div class="h-20 flex items-center justify-center border-b border-gray-800">
+            <h1 class="text-3xl font-black tracking-tighter text-white">
+                G<span class="text-g30-orange">30</span>
+            </h1>
+        </div>
+        
+        <div class="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            Painel de Controlo
+        </div>
+
+        <nav class="flex-1 px-2 space-y-1">
+            <a href="#" data-target="visao-geral" class="nav-item active flex items-center px-4 py-3 rounded-r-lg text-sm font-medium hover:bg-gray-800">
+                <i data-lucide="layout-dashboard" class="mr-3 h-5 w-5"></i>
+                Visão Geral
+            </a>
+            <a href="#" data-target="cronograma" class="nav-item flex items-center px-4 py-3 rounded-r-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white">
+                <i data-lucide="calendar-days" class="mr-3 h-5 w-5"></i>
+                Cronograma
+            </a>
+            <a href="#" data-target="roteiros" class="nav-item flex items-center px-4 py-3 rounded-r-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white">
+                <i data-lucide="video" class="mr-3 h-5 w-5"></i>
+                Roteiros de Vídeo
+            </a>
+            <a href="#" data-target="time-comercial" class="nav-item flex items-center px-4 py-3 rounded-r-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white">
+                <i data-lucide="headset" class="mr-3 h-5 w-5"></i>
+                Equipa Comercial
+            </a>
+            <a href="#" data-target="execucao" class="nav-item flex items-center px-4 py-3 rounded-r-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white">
+                <i data-lucide="list-todo" class="mr-3 h-5 w-5"></i>
+                Passo a Passo
+            </a>
+            <a href="#" data-target="leads" class="nav-item flex items-center px-4 py-3 rounded-r-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white">
+                <i data-lucide="users" class="mr-3 h-5 w-5"></i>
+                Resgate de Leads
+            </a>
+            <a href="#" data-target="assistente-ia" class="nav-item flex items-center px-4 py-3 rounded-r-lg text-sm font-medium text-g30-orange bg-black/30 hover:bg-gray-800 hover:text-white mt-4 border border-gray-800">
+                <i data-lucide="bot" class="mr-3 h-5 w-5"></i>
+                Assistente de IA
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-gray-800">
+            <div class="flex items-center">
+                <div class="bg-g30-orange rounded-full p-2 mr-3">
+                    <i data-lucide="zap" class="h-4 w-4 text-white"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold">Modo Campanha</p>
+                    <p class="text-xs text-gray-400">Ativo</p>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-800 text-xs text-center text-gray-500">
+                <p>Criado por</p>
+                <p class="text-white font-bold mt-1 text-sm">Raissa</p>
+                <p class="text-[10px] uppercase tracking-wider text-g30-orange mt-0.5">Navegadora / Especialista</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+        
+        <!-- Header -->
+        <header class="h-20 bg-white shadow-sm flex items-center justify-between px-8 z-10 border-b-4 border-g30-orange">
+            <h2 id="section-title" class="text-2xl font-bold text-g30-black flex items-center">
+                <i data-lucide="layout-dashboard" class="mr-2 text-g30-orange h-6 w-6 hidden md:block"></i>
+                <span>Visão Geral do Evento</span>
+            </h2>
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Data do Evento</p>
+                    <p class="font-bold text-g30-black">13 a 18 de Abril</p>
+                </div>
+                <div class="h-10 w-10 rounded-full bg-black text-white flex items-center justify-center font-bold">
+                    13
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 overflow-y-auto p-8 bg-g30-light">
+            
+            <!-- SECTION: VISÃO GERAL -->
+            <section id="visao-geral" class="section-content block">
+                <div class="bg-white rounded-xl shadow-md p-8 mb-8 border-l-8 border-g30-orange">
+                    <h3 class="text-3xl font-black mb-2 uppercase tracking-tight">O Conceito</h3>
+                    <h4 class="text-xl text-g30-orange font-bold mb-4">"SEMANA DO AUTOMÓVEL: PREÇO DE NOTA FISCAL E PRÊMIOS EXCLUSIVOS"</h4>
+                    <p class="text-gray-600 mb-6 text-lg leading-relaxed">
+                        O objetivo não é apenas vender carro, é <strong>criar um evento</strong>. A loja deve estar decorada, a equipa motivada e a oferta deve ser irresistível (ex: IPVA grátis, transferência paga ou tanque cheio).
+                    </p>
+                </div>
+
+                <h3 class="text-xl font-bold mb-6 flex items-center">
+                    <i data-lucide="gift" class="mr-2 text-g30-orange"></i> Ideias de Sorteios (Para compradores da semana)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow border-t-4 border-black">
+                        <div class="bg-gray-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="tv" class="text-g30-orange h-6 w-6"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Tecnologia</h4>
+                        <p class="text-gray-600">Smart TV 55” ou um iPhone.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow border-t-4 border-black">
+                        <div class="bg-gray-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="map-pin" class="text-g30-orange h-6 w-6"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Experiência</h4>
+                        <p class="text-gray-600">Um "Fim de Semana com Tanque Cheio" (voucher em hotel fazenda próximo).</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow border-t-4 border-black">
+                        <div class="bg-gray-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="utensils" class="text-g30-orange h-6 w-6"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Gastronomia</h4>
+                        <p class="text-gray-600">Jantar romântico no melhor restaurante da cidade.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow border-t-4 border-black">
+                        <div class="bg-gray-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="shield-check" class="text-g30-orange h-6 w-6"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Praticidade</h4>
+                        <p class="text-gray-600">1 ano de seguro pago ou 3 revisões gratuitas.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow border-t-4 border-black">
+                        <div class="bg-gray-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="sparkles" class="text-g30-orange h-6 w-6"></i>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Estética</h4>
+                        <p class="text-gray-600">Kit "Carro Novo" (Polimento cristalizado + Vitrificação de bancos).</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: CRONOGRAMA -->
+            <section id="cronograma" class="section-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Fase 1 -->
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="bg-black text-white p-6 border-b-4 border-g30-orange">
+                            <h3 class="text-xl font-bold uppercase">Fase 1: O "Esquenta"</h3>
+                            <p class="text-gray-300 text-sm mt-1">07/04 a 12/04 - Foco: Curiosidade e Antecipação</p>
+                        </div>
+                        <div class="p-6 space-y-6 relative">
+                            <div class="absolute left-10 top-6 bottom-6 w-0.5 bg-gray-200"></div>
+                            
+                            <!-- Day Item -->
+                            <div class="relative flex items-start">
+                                <div class="bg-g30-orange text-white text-xs font-bold w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 z-10 shadow-md">
+                                    07/04
+                                </div>
+                                <div class="ml-4 bg-gray-50 p-4 rounded-lg flex-1 border border-gray-100">
+                                    <h4 class="font-bold text-black mb-1">Bastidores</h4>
+                                    <p class="text-sm text-gray-600">Foto/Vídeo da montagem. "Algo grande está a ser montado. Se pensa em trocar de carro, ESPERE até dia 13."<br><strong>CTA:</strong> Comente "EU QUERO" para receber o convite VIP.</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Day Item -->
+                            <div class="relative flex items-start">
+                                <div class="bg-black text-white text-xs font-bold w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 z-10 shadow-md">
+                                    08/04
+                                </div>
+                                <div class="ml-4 bg-gray-50 p-4 rounded-lg flex-1 border border-gray-100">
+                                    <h4 class="font-bold text-black mb-1">Revelação dos Prémios</h4>
+                                    <p class="text-sm text-gray-600">Mostre a TV ou o voucher do restaurante. "Comprar o seu carro na próxima semana pode render este presentão."<br><strong>CTA:</strong> Clique no link da bio e entre na lista de espera.</p>
+                                </div>
+                            </div>
+
+                            <!-- Day Item -->
+                            <div class="relative flex items-start">
+                                <div class="bg-black text-white text-xs font-bold w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 z-10 shadow-md">
+                                    09/04
+                                </div>
+                                <div class="ml-4 bg-gray-50 p-4 rounded-lg flex-1 border border-gray-100">
+                                    <h4 class="font-bold text-black mb-1">Prova Social</h4>
+                                    <p class="text-sm text-gray-600">Vídeo rápido com cliente feliz. "Ele não esperou, mas você deve esperar! Segunda-feira começa a Semana do Automóvel."</p>
+                                </div>
+                            </div>
+
+                            <!-- Day Item -->
+                            <div class="relative flex items-start">
+                                <div class="bg-black text-white text-xs font-bold w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 z-10 shadow-md">
+                                    10/04
+                                </div>
+                                <div class="ml-4 bg-gray-50 p-4 rounded-lg flex-1 border border-gray-100">
+                                    <h4 class="font-bold text-black mb-1">Benefício Racional</h4>
+                                    <p class="text-sm text-gray-600">Explique as condições bancárias exclusivas (taxas reduzidas).</p>
+                                </div>
+                            </div>
+
+                            <!-- Day Item -->
+                            <div class="relative flex items-start">
+                                <div class="bg-black text-white text-xs font-bold w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 z-10 shadow-md">
+                                    11/04
+                                </div>
+                                <div class="ml-4 bg-gray-50 p-4 rounded-lg flex-1 border border-gray-100">
+                                    <h4 class="font-bold text-black mb-1">Tour pelo Estoque</h4>
+                                    <p class="text-sm text-gray-600">Mostre 3 carros "estrelas" que estarão com preço especial.<br><strong>CTA:</strong> Qual destes quer ver na sua garagem? Comente aqui.</p>
+                                </div>
+                            </div>
+
+                            <!-- Day Item -->
+                            <div class="relative flex items-start">
+                                <div class="bg-g30-orange text-white text-xs font-bold w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 z-10 shadow-md">
+                                    12/04
+                                </div>
+                                <div class="ml-4 bg-gray-50 p-4 rounded-lg flex-1 border border-gray-100">
+                                    <h4 class="font-bold text-black mb-1">O Convite Final</h4>
+                                    <p class="text-sm text-gray-600">Vídeo do dono ou gerente convidando para o pequeno-almoço de abertura no dia 13.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fase 2 -->
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden h-fit">
+                        <div class="bg-g30-orange text-white p-6 border-b-4 border-black">
+                            <h3 class="text-xl font-bold uppercase">Fase 2: A Semana do Evento</h3>
+                            <p class="text-white/80 text-sm mt-1">13/04 a 18/04 - Foco: Urgência e Conversão</p>
+                        </div>
+                        <div class="p-6">
+                            <ul class="space-y-4">
+                                <li class="flex items-start bg-orange-50 p-4 rounded-lg border-l-4 border-g30-orange">
+                                    <i data-lucide="check-circle-2" class="text-g30-orange mr-3 h-6 w-6 flex-shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <h4 class="font-bold text-black">Todo o dia</h4>
+                                        <p class="text-sm text-gray-700">Postar "Vendido do Dia" para gerar efeito manada.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start bg-orange-50 p-4 rounded-lg border-l-4 border-g30-orange">
+                                    <i data-lucide="video" class="text-g30-orange mr-3 h-6 w-6 flex-shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <h4 class="font-bold text-black">Live Rápida (10 min)</h4>
+                                        <p class="text-sm text-gray-700">Ao meio-dia, a mostrar as ofertas que sobraram.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start bg-orange-50 p-4 rounded-lg border-l-4 border-g30-orange">
+                                    <i data-lucide="instagram" class="text-g30-orange mr-3 h-6 w-6 flex-shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <h4 class="font-bold text-black">Stories</h4>
+                                        <p class="text-sm text-gray-700">Enquetes (sondagens) constantes: "SUV ou Sedan?", "Parcela baixa ou Entrada zero?".</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION: ROTEIROS DE VÍDEO -->
+            <section id="roteiros" class="section-content hidden">
+                <div class="bg-white rounded-xl shadow-md p-6 mb-6 border-t-4 border-black">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="bg-black text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Para o dia 07/04</span>
+                            <h3 class="text-2xl font-bold mt-3">Guião 1: O Segredo Revelado</h3>
+                            <p class="text-sm text-gray-500 italic mt-1">Cena: Vendedor a caminhar pelo pátio com o telemóvel na mão, tom de voz de segredo.</p>
+                        </div>
+                        <button onclick="copyToClipboard('script1')" class="bg-gray-100 hover:bg-gray-200 text-black px-4 py-2 rounded-lg font-semibold text-sm transition-colors flex items-center">
+                            <i data-lucide="copy" class="h-4 w-4 mr-2"></i> Copiar Texto
+                        </button>
+                    </div>
+                    <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 relative">
+                        <i data-lucide="quote" class="absolute top-4 right-4 text-gray-300 h-8 w-8"></i>
+                        <p id="script1" class="text-gray-700 whitespace-pre-line text-lg font-medium leading-relaxed">"Pessoal, parem tudo o que estão a fazer! Eu acabei de sair da reunião de diretoria e vi a tabela de preços que vai valer a partir do dia 13. É o Dia do Automóvel e a [Nome da Loja] enlouqueceu. 
+
+Se está a namorar um carro nosso, não compre nada agora. Chame-me no Direct que eu conto como entrar na lista de pré-reserva. Não perca!"
+
+CTA: "Mande um Direct agora com a palavra CARRO NOVO."</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-g30-orange">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="bg-g30-orange text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Para o dia 08/04</span>
+                            <h3 class="text-2xl font-bold mt-3">Guião 2: Tour dos Prémios</h3>
+                            <p class="text-sm text-gray-500 italic mt-1">Cena: Vendedor ao lado da Smart TV com laço de fita ou mostrando o restaurante.</p>
+                        </div>
+                        <button onclick="copyToClipboard('script2')" class="bg-gray-100 hover:bg-gray-200 text-black px-4 py-2 rounded-lg font-semibold text-sm transition-colors flex items-center">
+                            <i data-lucide="copy" class="h-4 w-4 mr-2"></i> Copiar Texto
+                        </button>
+                    </div>
+                    <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 relative">
+                        <i data-lucide="quote" class="absolute top-4 right-4 text-gray-300 h-8 w-8"></i>
+                        <p id="script2" class="text-gray-700 whitespace-pre-line text-lg font-medium leading-relaxed">"Já pensou sair de carro novo e ainda ganhar um jantar inesquecível ou essa TV 4K? 
+
+Na Semana do Automóvel, todo cliente que fechar negócio vai concorrer a prémios que vão deixar a sua garagem e a sua casa mais bonitas. É de 13 a 18 de abril. Venha tomar um café connosco!"
+
+CTA: "Clique no botão 'Saiba Mais' e veja o nosso stock atualizado."</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: EQUIPA COMERCIAL -->
+            <section id="time-comercial" class="section-content hidden">
+                <div class="mb-8">
+                    <h3 class="text-2xl font-black uppercase mb-2">Plano para a Equipa Comercial</h3>
+                    <p class="text-gray-600 bg-white p-4 rounded-lg border-l-4 border-black inline-block font-medium">
+                        "O vendedor não deve esperar o cliente entrar; ele deve buscar o cliente."
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Ação 1 -->
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden flex flex-col">
+                        <div class="p-6 border-b border-gray-100">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-xl font-bold text-black flex items-center">
+                                    <span class="bg-black text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+                                    Ligação para Clientes Antigos
+                                </h4>
+                                <span class="bg-orange-100 text-g30-orange text-xs font-bold px-2 py-1 rounded">Foco: Agendamento</span>
+                            </div>
+                        </div>
+                        <div class="p-6 flex-1 bg-gray-50">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-bold text-sm text-gray-500 uppercase">Guião de Ligação:</span>
+                                <button onclick="copyToClipboard('scriptCall')" class="text-g30-orange hover:text-black text-sm font-bold flex items-center">
+                                    <i data-lucide="copy" class="h-4 w-4 mr-1"></i> Copiar
+                                </button>
+                            </div>
+                            <div class="bg-white p-4 rounded border border-gray-200 text-sm text-gray-700 italic mb-4">
+                                <p id="scriptCall">"Olá [Nome do Cliente], aqui é o [Nome do Vendedor] da [Nome da Loja]. Tudo bem? Estou a ligar porque você já é nosso cliente e eu consegui uma liberação especial para quem já tem relacionamento connosco. Na próxima semana teremos a Semana do Automóvel. Teremos taxas de banco que não víamos há meses e um sorteio exclusivo de [Prémio]. Eu tenho um horário na segunda-feira às 10h para avaliar o seu carro usado com bónus acima da tabela. Posso reservar esse horário para si?"</p>
+                            </div>
+                            <div class="bg-black text-white p-4 rounded-lg flex items-start mt-auto">
+                                <i data-lucide="lightbulb" class="text-g30-orange mr-3 h-5 w-5 flex-shrink-0"></i>
+                                <div>
+                                    <p class="font-bold text-sm text-g30-orange mb-1">Dica de Ouro:</p>
+                                    <p class="text-xs">Focar na Avaliação do Usado. O cliente adora saber que o carro dele vale mais.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ação 2 -->
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden flex flex-col">
+                        <div class="p-6 border-b border-gray-100">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-xl font-bold text-black flex items-center">
+                                    <span class="bg-g30-orange text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
+                                    Resgate de Leads Perdidos
+                                </h4>
+                                <span class="bg-orange-100 text-g30-orange text-xs font-bold px-2 py-1 rounded">Foco: WhatsApp</span>
+                            </div>
+                        </div>
+                        <div class="p-6 flex-1 bg-gray-50">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-bold text-sm text-gray-500 uppercase">Guião de WhatsApp:</span>
+                                <button onclick="copyToClipboard('scriptWpp')" class="text-g30-orange hover:text-black text-sm font-bold flex items-center">
+                                    <i data-lucide="copy" class="h-4 w-4 mr-1"></i> Copiar
+                                </button>
+                            </div>
+                            <div class="bg-white p-4 rounded border border-gray-200 text-sm text-gray-700 italic mb-4">
+                                <p id="scriptWpp">"Olá [Nome], vi que demonstrou interesse no [Modelo do Carro] no mês passado mas não seguimos. Estou a passar para avisar que ele entrou na nossa seleção da Semana do Automóvel. Conseguimos baixar a parcela para €[Valor] ou incluir [Benefício]. Esta condição morre no sábado dia 18. Consegue vir aqui hoje à tarde dar uma volta nele?"</p>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4 mt-auto">
+                                <div class="bg-white border-2 border-dashed border-gray-300 p-3 rounded-lg text-center">
+                                    <p class="text-2xl font-black text-black">20</p>
+                                    <p class="text-xs font-bold text-gray-500 uppercase">Ligações / Dia</p>
+                                </div>
+                                <div class="bg-white border-2 border-dashed border-g30-orange p-3 rounded-lg text-center">
+                                    <p class="text-2xl font-black text-g30-orange">50</p>
+                                    <p class="text-xs font-bold text-gray-500 uppercase">Mensagens / Dia</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: PASSO A PASSO -->
+            <section id="execucao" class="section-content hidden">
+                <div class="bg-white rounded-xl shadow-md p-8">
+                    <h3 class="text-2xl font-black uppercase mb-6 border-b-2 border-gray-100 pb-4">Checklist de Execução</h3>
+                    
+                    <div class="space-y-4">
+                        <!-- Step -->
+                        <label class="flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors group">
+                            <input type="checkbox" class="mt-1 h-5 w-5 rounded border-gray-300 text-g30-orange focus:ring-g30-orange">
+                            <div class="ml-4">
+                                <p class="font-bold text-black group-hover:text-g30-orange transition-colors">Dia 06/04 (Alinhamento)</p>
+                                <p class="text-sm text-gray-600 mt-1">Reunião de alinhamento. Definir quais carros terão os maiores descontos e quais serão os prémios. Comprar os laços de fita e a decoração da loja (balões, faixas).</p>
+                            </div>
+                        </label>
+
+                        <!-- Step -->
+                        <label class="flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors group">
+                            <input type="checkbox" class="mt-1 h-5 w-5 rounded border-gray-300 text-g30-orange focus:ring-g30-orange">
+                            <div class="ml-4">
+                                <p class="font-bold text-black group-hover:text-g30-orange transition-colors">Dia 07/04 (Manhã - Esquenta)</p>
+                                <p class="text-sm text-gray-600 mt-1">Gravação de todos os vídeos da fase de "Esquenta".</p>
+                            </div>
+                        </label>
+
+                        <!-- Step -->
+                        <label class="flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors group">
+                            <input type="checkbox" class="mt-1 h-5 w-5 rounded border-gray-300 text-g30-orange focus:ring-g30-orange">
+                            <div class="ml-4">
+                                <p class="font-bold text-black group-hover:text-g30-orange transition-colors">Dia 08/04 a 12/04 (Prospeção)</p>
+                                <p class="text-sm text-gray-600 mt-1">Cada vendedor deve fazer pelo menos 20 ligações por dia para a base antiga e mandar 50 mensagens no WhatsApp para leads que não converteram nos últimos 90 dias.</p>
+                            </div>
+                        </label>
+
+                        <!-- Step -->
+                        <label class="flex items-start p-4 border border-g30-orange bg-orange-50 rounded-lg cursor-pointer hover:bg-orange-100 transition-colors group">
+                            <input type="checkbox" class="mt-1 h-5 w-5 rounded border-g30-orange text-g30-orange focus:ring-g30-orange">
+                            <div class="ml-4">
+                                <p class="font-bold text-black">Dia 13/04 (O Grande Dia)</p>
+                                <p class="text-sm text-gray-800 mt-1">Pequeno-almoço na loja. Música, receção calorosa. Os vendedores devem estar com o "check-list" de fecho afiado.</p>
+                            </div>
+                        </label>
+
+                        <!-- Step -->
+                        <label class="flex items-start p-4 border border-black bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors group">
+                            <input type="checkbox" class="mt-1 h-5 w-5 rounded border-gray-900 text-black focus:ring-black">
+                            <div class="ml-4">
+                                <p class="font-bold text-black">Dia 18/04 (O Dia D - Encerramento)</p>
+                                <p class="text-sm text-gray-800 mt-1">Use o gatilho da escassez. "É o último dia, a última chance de levar o prémio e a taxa reduzida."</p>
+                            </div>
+                        </label>
+
+                        <!-- Step -->
+                        <label class="flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors group">
+                            <input type="checkbox" class="mt-1 h-5 w-5 rounded border-gray-300 text-g30-orange focus:ring-g30-orange">
+                            <div class="ml-4">
+                                <p class="font-bold text-black group-hover:text-g30-orange transition-colors">Dia 20/04 (Pós-Venda e Sorteio)</p>
+                                <p class="text-sm text-gray-600 mt-1">Realize o sorteio ao vivo no Instagram para gerar transparência e autoridade.</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: RESGATE DE LEADS -->
+            <section id="leads" class="section-content hidden">
+                <div class="bg-black text-white rounded-xl shadow-xl p-8 mb-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-8 opacity-10">
+                        <i data-lucide="skull" class="h-48 w-48"></i>
+                    </div>
+                    
+                    <div class="relative z-10">
+                        <h3 class="text-3xl font-black mb-2 text-g30-orange">Estratégia: "Leads Mortos"</h3>
+                        <p class="text-gray-300 text-lg mb-8 max-w-2xl">
+                            Muitas vezes o cliente não comprou porque não tinha a entrada ou a taxa estava alta. Vamos reverter isso.
+                        </p>
+
+                        <div class="bg-gray-900 p-6 rounded-lg border-l-4 border-g30-orange mb-8">
+                            <h4 class="text-sm uppercase tracking-widest text-gray-400 font-bold mb-2">O Gancho Principal</h4>
+                            <p class="text-xl font-bold italic">"O Banco X liberou uma linha especial de crédito para o Dia do Automóvel apenas para esta semana."</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-gray-800 p-6 rounded-lg text-center border border-gray-700">
+                                <div class="bg-black w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-600">
+                                    <span class="text-g30-orange font-bold text-lg">1</span>
+                                </div>
+                                <h5 class="font-bold mb-2">Filtre no CRM</h5>
+                                <p class="text-sm text-gray-400">Identifique todos os clientes que não compram ou não respondem há mais de 6 meses.</p>
+                            </div>
+                            
+                            <div class="bg-gray-800 p-6 rounded-lg text-center border border-gray-700">
+                                <div class="bg-black w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-600">
+                                    <span class="text-g30-orange font-bold text-lg">2</span>
+                                </div>
+                                <h5 class="font-bold mb-2">Vídeo Personalizado</h5>
+                                <p class="text-sm text-gray-400">Envie um vídeo a falar o nome do cliente enquanto mostra o stock atualizado.</p>
+                            </div>
+
+                            <div class="bg-gray-800 p-6 rounded-lg text-center border border-gray-700">
+                                <div class="bg-black w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-600">
+                                    <span class="text-g30-orange font-bold text-lg">3</span>
+                                </div>
+                                <h5 class="font-bold mb-2">Troca com Troco</h5>
+                                <p class="text-sm text-gray-400">Ofereça a oportunidade de entregar o carro dele, sair com um mais novo e ainda levar dinheiro no bolso.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 text-center bg-g30-orange text-black font-bold p-4 rounded-lg">
+                            Lembre-se: O sucesso desta ação depende da energia da equipa. Se o vendedor acreditar que é uma oportunidade única, o cliente também acreditará. Boas vendas!
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: ASSISTENTE IA (NOVA) -->
+            <section id="assistente-ia" class="section-content hidden">
+                <div class="bg-g30-dark text-white rounded-xl shadow-xl p-8 mb-8 border-t-4 border-g30-orange relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 opacity-5">
+                        <i data-lucide="bot" class="w-64 h-64"></i>
+                    </div>
+
+                    <div class="relative z-10">
+                        <h3 class="text-3xl font-black mb-2 flex items-center">
+                            <i data-lucide="sparkles" class="text-g30-orange mr-3"></i> Assistente IA de Vendas
+                        </h3>
+                        <p class="text-gray-400 mb-8 max-w-3xl">
+                            Utilize o poder da Inteligência Artificial (Gemini) para redigir textos persuasivos em segundos. Gere guiões para os seus vídeos ou personalize mensagens para recuperar leads difíceis.
+                        </p>
+
+                        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                            
+                            <!-- Card: Gerador de Guiões -->
+                            <div class="bg-black rounded-lg border border-gray-700 p-6">
+                                <h4 class="text-xl font-bold mb-4 flex items-center border-b border-gray-800 pb-3">
+                                    <i data-lucide="video" class="mr-2 text-g30-orange h-5 w-5"></i> Gerador de Guiões
+                                </h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Modelo do Carro (ex: BMW Série 1)</label>
+                                        <input type="text" id="ai-car-model" class="w-full bg-gray-900 border border-gray-700 rounded-md py-2 px-3 text-white focus:outline-none focus:border-g30-orange" placeholder="Qual carro vai gravar?">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Ponto Forte / Diferencial</label>
+                                        <input type="text" id="ai-car-feature" class="w-full bg-gray-900 border border-gray-700 rounded-md py-2 px-3 text-white focus:outline-none focus:border-g30-orange" placeholder="Ex: Entrada Zero, Teto Panorâmico...">
+                                    </div>
+                                    
+                                    <button onclick="generateVideoScript()" id="btn-gerar-guiao" class="w-full bg-g30-orange hover:bg-orange-600 text-black font-bold py-3 px-4 rounded-md transition duration-200 flex justify-center items-center">
+                                        <span>Criar Guião Viral ✨</span>
+                                        <div id="spinner-guiao" class="loading-spinner ml-2"></div>
+                                    </button>
+
+                                    <div class="mt-4 pt-4 border-t border-gray-800">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-xs text-gray-500 uppercase font-bold">Resultado:</span>
+                                            <button onclick="copyToClipboard('ai-guiao-result')" class="text-gray-400 hover:text-white text-xs flex items-center">
+                                                <i data-lucide="copy" class="h-3 w-3 mr-1"></i> Copiar
+                                            </button>
+                                        </div>
+                                        <div id="ai-guiao-result" class="bg-gray-900 border border-gray-700 rounded-md p-4 text-sm text-gray-300 min-h-[120px] whitespace-pre-wrap">O seu guião aparecerá aqui...</div>
+                                        <div id="error-guiao" class="text-red-400 text-xs mt-2 hidden"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card: Resgate de Leads via WhatsApp -->
+                            <div class="bg-black rounded-lg border border-gray-700 p-6">
+                                <h4 class="text-xl font-bold mb-4 flex items-center border-b border-gray-800 pb-3">
+                                    <i data-lucide="message-circle" class="mr-2 text-g30-orange h-5 w-5"></i> Mensagem de WhatsApp
+                                </h4>
+                                <div class="space-y-4">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-400 mb-1">Nome do Cliente</label>
+                                            <input type="text" id="ai-client-name" class="w-full bg-gray-900 border border-gray-700 rounded-md py-2 px-3 text-white focus:outline-none focus:border-g30-orange" placeholder="Ex: Sr. João">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-400 mb-1">Carro de Interesse</label>
+                                            <input type="text" id="ai-client-car" class="w-full bg-gray-900 border border-gray-700 rounded-md py-2 px-3 text-white focus:outline-none focus:border-g30-orange" placeholder="Ex: VW Golf">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Motivo da Não-Compra (Objeção)</label>
+                                        <input type="text" id="ai-client-objection" class="w-full bg-gray-900 border border-gray-700 rounded-md py-2 px-3 text-white focus:outline-none focus:border-g30-orange" placeholder="Ex: Achou a taxa de juro alta">
+                                    </div>
+                                    
+                                    <button onclick="generateWhatsAppMessage()" id="btn-gerar-wpp" class="w-full bg-white hover:bg-gray-200 text-black font-bold py-3 px-4 rounded-md transition duration-200 flex justify-center items-center">
+                                        <span>Redigir Mensagem ✨</span>
+                                        <div id="spinner-wpp" class="loading-spinner ml-2 border-t-black"></div>
+                                    </button>
+
+                                    <div class="mt-4 pt-4 border-t border-gray-800">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-xs text-gray-500 uppercase font-bold">Resultado:</span>
+                                            <button onclick="copyToClipboard('ai-wpp-result')" class="text-gray-400 hover:text-white text-xs flex items-center">
+                                                <i data-lucide="copy" class="h-3 w-3 mr-1"></i> Copiar
+                                            </button>
+                                        </div>
+                                        <div id="ai-wpp-result" class="bg-gray-900 border border-gray-700 rounded-md p-4 text-sm text-gray-300 min-h-[120px] whitespace-pre-wrap">A sua mensagem persuasiva aparecerá aqui...</div>
+                                        <div id="error-wpp" class="text-red-400 text-xs mt-2 hidden"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card: Quebra-Objeções (NOVO) -->
+                            <div class="bg-black rounded-lg border border-gray-700 p-6">
+                                <h4 class="text-xl font-bold mb-4 flex items-center border-b border-gray-800 pb-3">
+                                    <i data-lucide="shield-alert" class="mr-2 text-g30-orange h-5 w-5"></i> Quebra-Objeções
+                                </h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">O que o cliente disse?</label>
+                                        <textarea id="ai-objection-text" rows="3" class="w-full bg-gray-900 border border-gray-700 rounded-md py-2 px-3 text-white focus:outline-none focus:border-g30-orange resize-none" placeholder="Ex: Vou falar com a minha esposa e passo cá amanhã."></textarea>
+                                    </div>
+                                    
+                                    <button onclick="handleObjection()" id="btn-gerar-obj" class="w-full bg-g30-orange hover:bg-orange-600 text-black font-bold py-3 px-4 rounded-md transition duration-200 flex justify-center items-center">
+                                        <span>Gerar Táticas de Fecho ✨</span>
+                                        <div id="spinner-obj" class="loading-spinner ml-2"></div>
+                                    </button>
+
+                                    <div class="mt-4 pt-4 border-t border-gray-800">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-xs text-gray-500 uppercase font-bold">Sugestões da IA:</span>
+                                            <button onclick="copyToClipboard('ai-obj-result')" class="text-gray-400 hover:text-white text-xs flex items-center">
+                                                <i data-lucide="copy" class="h-3 w-3 mr-1"></i> Copiar
+                                            </button>
+                                        </div>
+                                        <div id="ai-obj-result" class="bg-gray-900 border border-gray-700 rounded-md p-4 text-sm text-gray-300 min-h-[120px] whitespace-pre-wrap">As respostas persuasivas aparecerão aqui...</div>
+                                        <div id="error-obj" class="text-red-400 text-xs mt-2 hidden"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card: Recomendador de Veículos (NOVO) -->
+                            <div class="bg-black rounded-lg border border-gray-700 p-6">
+                                <h4 class="text-xl font-bold mb-4 flex items-center border-b border-gray-800 pb-3">
+                                    <i data-lucide="car" class="mr-2 text-g30-orange h-5 w-5"></i> Recomendador de Carros
+                                </h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-1">Perfil e Necessidades do Cliente</label>
+                                        <textarea id="ai-client-profile" rows="3" class="w-full bg-gray-900 border border-gray-700 rounded-md py-2 px-3 text-white focus:outline-none focus:border-g30-orange resize-none" placeholder="Ex: Família de 4 pessoas, viajam muito, precisam de espaço mas querem gastar pouco em combustível."></textarea>
+                                    </div>
+                                    
+                                    <button onclick="recommendCar()" id="btn-gerar-rec" class="w-full bg-white hover:bg-gray-200 text-black font-bold py-3 px-4 rounded-md transition duration-200 flex justify-center items-center">
+                                        <span>Descobrir Carro Ideal ✨</span>
+                                        <div id="spinner-rec" class="loading-spinner ml-2 border-t-black"></div>
+                                    </button>
+
+                                    <div class="mt-4 pt-4 border-t border-gray-800">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-xs text-gray-500 uppercase font-bold">Opções Sugeridas:</span>
+                                            <button onclick="copyToClipboard('ai-rec-result')" class="text-gray-400 hover:text-white text-xs flex items-center">
+                                                <i data-lucide="copy" class="h-3 w-3 mr-1"></i> Copiar
+                                            </button>
+                                        </div>
+                                        <div id="ai-rec-result" class="bg-gray-900 border border-gray-700 rounded-md p-4 text-sm text-gray-300 min-h-[120px] whitespace-pre-wrap">As recomendações aparecerão aqui...</div>
+                                        <div id="error-rec" class="text-red-400 text-xs mt-2 hidden"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Spacer for scroll -->
+            <div class="h-12"></div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast font-bold flex items-center justify-center space-x-2">
+        <i data-lucide="check-circle" class="h-5 w-5 text-green-400"></i>
+        <span id="toast-message">Texto copiado com sucesso!</span>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Navigation Logic
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section-content');
+        const sectionTitle = document.getElementById('section-title');
+
+        const sectionTitlesMap = {
+            'visao-geral': '<i data-lucide="layout-dashboard" class="mr-2 text-g30-orange h-6 w-6 hidden md:block"></i><span>Visão Geral do Evento</span>',
+            'cronograma': '<i data-lucide="calendar-days" class="mr-2 text-g30-orange h-6 w-6 hidden md:block"></i><span>Cronograma de Ações</span>',
+            'roteiros': '<i data-lucide="video" class="mr-2 text-g30-orange h-6 w-6 hidden md:block"></i><span>Roteiros de Vídeo</span>',
+            'time-comercial': '<i data-lucide="headset" class="mr-2 text-g30-orange h-6 w-6 hidden md:block"></i><span>Estratégia Comercial</span>',
+            'execucao': '<i data-lucide="list-todo" class="mr-2 text-g30-orange h-6 w-6 hidden md:block"></i><span>Passo a Passo</span>',
+            'leads': '<i data-lucide="users" class="mr-2 text-g30-orange h-6 w-6 hidden md:block"></i><span>Resgate de Leads</span>',
+            'assistente-ia': '<i data-lucide="bot" class="mr-2 text-g30-orange h-6 w-6 hidden md:block"></i><span>Assistente de IA</span>'
+        };
+
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Remove active class from all
+                navItems.forEach(nav => {
+                    nav.classList.remove('active', 'bg-gray-800', 'text-white');
+                    nav.classList.add('text-gray-300');
+                    if (nav.getAttribute('data-target') === 'assistente-ia') {
+                        nav.classList.remove('bg-gray-800', 'text-white');
+                        nav.classList.add('text-g30-orange');
+                    }
+                });
+
+                // Add active class to clicked
+                item.classList.add('active');
+                item.classList.remove('text-gray-300', 'text-g30-orange');
+
+                // Hide all sections
+                sections.forEach(sec => sec.classList.add('hidden'));
+
+                // Show target section
+                const targetId = item.getAttribute('data-target');
+                document.getElementById(targetId).classList.remove('hidden');
+
+                // Update Header Title
+                sectionTitle.innerHTML = sectionTitlesMap[targetId];
+                lucide.createIcons(); // Re-init icons for the new title
+            });
+        });
+
+        // Copy to Clipboard Logic
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const textToCopy = element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' ? element.value : element.innerText;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showToast("Texto copiado com sucesso!");
+            }).catch(err => {
+                const textArea = document.createElement("textarea");
+                textArea.value = textToCopy;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("Texto copiado com sucesso!");
+                } catch (err) {
+                    console.error('Falha ao copiar', err);
+                    alert("Erro ao copiar. Por favor, selecione e copie manualmente.");
+                }
+                document.body.removeChild(textArea);
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-message").innerText = message;
+            toast.className = "toast show flex items-center justify-center space-x-2";
+            setTimeout(function(){ 
+                toast.className = toast.className.replace("show", ""); 
+            }, 3000);
+        }
+
+        /* =========================================================
+           Integração com Gemini API
+        ========================================================= */
+        const apiKey = ""; // A chave API é injetada automaticamente pelo ambiente
+
+        // Função utilitária para chamadas com Exponential Backoff
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            let retries = 0;
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            
+            while (retries < maxRetries) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.error("Erro da API Detalhado:", errorText);
+                        throw new Error(`Erro na API (${response.status})`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.warn(`Tentativa ${retries + 1} falhou:`, error);
+                    if (retries === maxRetries - 1) throw error;
+                    await new Promise(res => setTimeout(res, delays[retries]));
+                    retries++;
+                }
+            }
+        }
+
+        // Função genérica para chamar o Gemini
+        async function callGemini(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { 
+                    parts: [{ text: "És um especialista de topo em marketing e vendas do setor automóvel em Portugal. Trabalhas para o stand G30. Responde sempre em Português de Portugal (pt-PT). Sê persuasivo, direto ao ponto e focado na conversão e gatilhos mentais (urgência, escassez)." }] 
+                }
+            };
+
+            const data = await fetchWithRetry(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            // Extração segura utilizando Optional Chaining (?.)
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            
+            if (!text) {
+                console.error("Resposta da API vazia ou bloqueada por segurança:", data);
+                throw new Error("A IA não retornou um texto válido. Pode ter sido bloqueado pelo filtro de segurança.");
+            }
+            
+            return text;
+        }
+
+        // 1. Gerador de Guiões
+        async function generateVideoScript() {
+            const carModel = document.getElementById('ai-car-model').value.trim();
+            const feature = document.getElementById('ai-car-feature').value.trim();
+            const resultDiv = document.getElementById('ai-guiao-result');
+            const errorDiv = document.getElementById('error-guiao');
+            const btn = document.getElementById('btn-gerar-guiao');
+            const spinner = document.getElementById('spinner-guiao');
+
+            if (!carModel || !feature) {
+                errorDiv.innerText = "Por favor, preencha o modelo do carro e o ponto forte.";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            errorDiv.classList.add('hidden');
+            resultDiv.innerText = "A pensar num guião viral...";
+            resultDiv.classList.add('animate-pulse');
+            btn.disabled = true;
+            spinner.style.display = 'block';
+
+            const prompt = `Cria um guião muito curto, dinâmico e viral para um Reels/TikTok (máximo 45 segundos) para promover o carro '${carModel}' durante a campanha 'Semana do Automóvel' do nosso stand G30. O grande diferencial a destacar é: '${feature}'. Inclui sugestões visuais entre parênteses retos (ex: [Cena a mostrar o volante]) e o texto a ser falado pelo vendedor. O evento ocorre apenas entre os dias 13 e 18 de Abril.`;
+
+            try {
+                const responseText = await callGemini(prompt);
+                resultDiv.innerText = responseText;
+            } catch (error) {
+                console.error("Erro - Guiões:", error);
+                errorDiv.innerText = "Ocorreu um erro: " + error.message;
+                errorDiv.classList.remove('hidden');
+                resultDiv.innerText = "O seu guião aparecerá aqui...";
+            } finally {
+                resultDiv.classList.remove('animate-pulse');
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+
+        // 2. Mensagem de WhatsApp
+        async function generateWhatsAppMessage() {
+            const clientName = document.getElementById('ai-client-name').value.trim();
+            const car = document.getElementById('ai-client-car').value.trim();
+            const objection = document.getElementById('ai-client-objection').value.trim();
+            const resultDiv = document.getElementById('ai-wpp-result');
+            const errorDiv = document.getElementById('error-wpp');
+            const btn = document.getElementById('btn-gerar-wpp');
+            const spinner = document.getElementById('spinner-wpp');
+
+            if (!clientName || !car || !objection) {
+                errorDiv.innerText = "Por favor, preencha todos os campos do cliente.";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            errorDiv.classList.add('hidden');
+            resultDiv.innerText = "A redigir a mensagem perfeita...";
+            resultDiv.classList.add('animate-pulse');
+            btn.disabled = true;
+            spinner.style.display = 'block';
+
+            const prompt = `Escreve uma mensagem de WhatsApp amigável mas muito persuasiva para um cliente chamado '${clientName}'. Ele demonstrou interesse num '${car}' no passado, mas não comprou porque '${objection}'. Agora estamos na 'Semana do Automóvel' (de 13 a 18 de Abril) no nosso stand G30. Usa esta oportunidade para mostrar que conseguimos ultrapassar o problema inicial dele. Convida-o para nos visitar. A mensagem deve ser concisa e terminar com uma pergunta que estimule a resposta.`;
+
+            try {
+                const responseText = await callGemini(prompt);
+                resultDiv.innerText = responseText;
+            } catch (error) {
+                console.error("Erro - WhatsApp:", error);
+                errorDiv.innerText = "Ocorreu um erro: " + error.message;
+                errorDiv.classList.remove('hidden');
+                resultDiv.innerText = "A sua mensagem persuasiva aparecerá aqui...";
+            } finally {
+                resultDiv.classList.remove('animate-pulse');
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+
+        // 3. Quebra-Objeções (NOVA FUNÇÃO)
+        async function handleObjection() {
+            const objection = document.getElementById('ai-objection-text').value.trim();
+            const resultDiv = document.getElementById('ai-obj-result');
+            const errorDiv = document.getElementById('error-obj');
+            const btn = document.getElementById('btn-gerar-obj');
+            const spinner = document.getElementById('spinner-obj');
+
+            if (!objection) {
+                errorDiv.innerText = "Por favor, digite a objeção do cliente.";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            errorDiv.classList.add('hidden');
+            resultDiv.innerText = "A consultar o manual de vendas avançadas...";
+            resultDiv.classList.add('animate-pulse');
+            btn.disabled = true;
+            spinner.style.display = 'block';
+
+            const prompt = `Como especialista em negociação automóvel e mestre em persuasão, o meu cliente acabou de dar esta objeção para não comprar o carro agora: '${objection}'. \n\nDá-me 3 opções de respostas rápidas, empáticas e altamente persuasivas que eu posso dizer agora mesmo para contornar esta objeção, virar o jogo e fechar a venda hoje. As respostas devem ser naturais (faladas) e adaptadas ao mercado de Portugal.`;
+
+            try {
+                const responseText = await callGemini(prompt);
+                resultDiv.innerText = responseText;
+            } catch (error) {
+                console.error("Erro - Objeções:", error);
+                errorDiv.innerText = "Ocorreu um erro: " + error.message;
+                errorDiv.classList.remove('hidden');
+                resultDiv.innerText = "As respostas persuasivas aparecerão aqui...";
+            } finally {
+                resultDiv.classList.remove('animate-pulse');
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+
+        // 4. Recomendador de Veículos (NOVA FUNÇÃO)
+        async function recommendCar() {
+            const profile = document.getElementById('ai-client-profile').value.trim();
+            const resultDiv = document.getElementById('ai-rec-result');
+            const errorDiv = document.getElementById('error-rec');
+            const btn = document.getElementById('btn-gerar-rec');
+            const spinner = document.getElementById('spinner-rec');
+
+            if (!profile) {
+                errorDiv.innerText = "Por favor, descreva o perfil do cliente.";
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            errorDiv.classList.add('hidden');
+            resultDiv.innerText = "A analisar o perfil e a procurar os melhores veículos...";
+            resultDiv.classList.add('animate-pulse');
+            btn.disabled = true;
+            spinner.style.display = 'block';
+
+            const prompt = `Como um consultor comercial de excelência num stand automóvel em Portugal (G30), o meu cliente tem o seguinte perfil e necessidades: '${profile}'. \n\nRecomenda 3 modelos ou categorias de carros que se adequam perfeitamente a este perfil. Para cada um, dá-me um forte argumento de venda (pitch) com uma frase de impacto para convencer o cliente de que essa é a escolha certa.`;
+
+            try {
+                const responseText = await callGemini(prompt);
+                resultDiv.innerText = responseText;
+            } catch (error) {
+                console.error("Erro - Recomendador:", error);
+                errorDiv.innerText = "Ocorreu um erro: " + error.message;
+                errorDiv.classList.remove('hidden');
+                resultDiv.innerText = "As recomendações aparecerão aqui...";
+            } finally {
+                resultDiv.classList.remove('animate-pulse');
+                btn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
